@@ -3,6 +3,13 @@ import { isArray, isPlainObject } from 'lodash-es';
 import { assignProperties } from './utils';
 import Listener from './Listener';
 
+const defaultGlobalLockMessage = 'States connot be modified while State.globalLock is set to true.';
+function enforceGlobalLock() {
+  if (State.globalLock) {
+    throw State.globalLockMessage || defaultGlobalLockMessage;
+  }
+}
+
 /* class State
  *
  * A State object is simply a value (which can be any JavaScript value) and Listener.
@@ -24,6 +31,8 @@ class State {
    * Returns the new value.
    */
   set(value) {
+    enforceGlobalLock();
+
     this.value = value;
     this.listener.send(value);
     return value;
@@ -37,6 +46,8 @@ class State {
    * Returns the array.
    */
   push(value) {
+    enforceGlobalLock();
+
     if (!isArray(this.value)) {
       throw '`push` can only be called on a State object whose value is an array';
     }
@@ -54,6 +65,8 @@ class State {
    * Returns the removed value.
    */
   pop(value) {
+    enforceGlobalLock();
+
     if (!isArray(this.value)) {
       throw '`pop` can only be called on a State object whose value is an array';
     }
@@ -79,6 +92,8 @@ class State {
    * Returns the updated value.
    */
   update(properties) {
+    enforceGlobalLock();
+
     if (isPlainObject(this.value) || this.value instanceof Node) {
       assignProperties(this.value, properties);
       this.listener.send(this.value);

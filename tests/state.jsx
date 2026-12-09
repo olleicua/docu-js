@@ -75,7 +75,7 @@ test('nested updating when the existing value doesnt have the nested state set',
   expect(listenerCalled).toBe(true);
 });
 
-test('updating an DOM node state', () => {
+test('updating a DOM node state', () => {
   let listenerCalled = false;
   const ent = new docu.State(<p>foo</p>);
   append(document.body, dynamicValue(ent));
@@ -180,4 +180,134 @@ test('interpolating state as a DOM node', () => {
   node.set(<span>bar</span>);
 
   expect(document.querySelector('p').innerHTML).toBe('<span>bar</span>');
+});
+
+test('states cannot be modified if the global lock is set', () => {
+  let state = new docu.State('Montana');
+
+  state.set('Hawaii');
+  docu.State.globalLock = true;
+
+  let exceptionThrown = false;
+
+  try {
+    state.set('Vermont')
+  } catch (e) {
+    exceptionThrown = true;
+    expect(e).toBe('States connot be modified while State.globalLock is set to true.');
+    expect(state.value).toBe('Hawaii');
+  }
+  expect(exceptionThrown).toBe(true);
+
+  docu.State.globalLock = false;
+  state.set('Vermont');
+
+  expect(state.value).toBe('Vermont');
+});
+
+test('dv modifier functions cant modify states using #set', () => {
+  let state = new docu.State('Montana');
+  let country = new docu.State('USA');
+
+  let exceptionThrown = false;
+
+  try {
+    let display = (
+      <div>
+        {dynamicValue(country, (c) => {
+          state.set('Idaho');
+          return `Country: ${c}`;
+        })}
+      </div>
+    );
+  } catch (e) {
+    exceptionThrown = true;
+    expect(e).toBe('The modifier function for a dynamic value cannot modify states. ' +
+                   'It should be a pure function that returns a value to be interpolated.');
+    expect(state.value).toBe('Montana');
+  }
+
+  expect(exceptionThrown).toBe(true);
+});
+
+test('dv modifier functions cant modify states using #push', () => {
+  let states = new docu.State(['Alaska', 'Wyoming']);
+  let country = new docu.State('USA');
+
+  let exceptionThrown = false;
+
+  try {
+    let display = (
+      <div>
+        {dynamicValue(country, (c) => {
+          states.push('Nevada');
+          return `Country: ${c}`;
+        })}
+      </div>
+    );
+  } catch (e) {
+    exceptionThrown = true;
+    expect(e).toBe('The modifier function for a dynamic value cannot modify states. ' +
+                   'It should be a pure function that returns a value to be interpolated.');
+    expect(states.value.length).toBe(2);
+    expect(states.value).toContain('Alaska');
+    expect(states.value).toContain('Wyoming');
+    expect(states.value).not.toContain('Nevada');
+  }
+
+  expect(exceptionThrown).toBe(true);
+});
+
+test('dv modifier functions cant modify states using #pop', () => {
+  let states = new docu.State(['Alaska', 'Wyoming']);
+  let country = new docu.State('USA');
+
+  let exceptionThrown = false;
+
+  try {
+    let display = (
+      <div>
+        {dynamicValue(country, (c) => {
+          states.pop();
+          return `Country: ${c}`;
+        })}
+      </div>
+    );
+  } catch (e) {
+    exceptionThrown = true;
+    expect(e).toBe('The modifier function for a dynamic value cannot modify states. ' +
+                   'It should be a pure function that returns a value to be interpolated.');
+    expect(states.value.length).toBe(2);
+    expect(states.value).toContain('Alaska');
+    expect(states.value).toContain('Wyoming');
+  }
+
+  expect(exceptionThrown).toBe(true);
+});
+
+test('dv modifier functions cant modify states using #update', () => {
+  let address = new docu.State({ zip: 65432 });
+  let country = new docu.State('USA');
+
+  let exceptionThrown = false;
+
+
+  try {
+    let display = (
+      <div>
+        {dynamicValue(country, (c) => {
+          address.update({ country: c });
+          return `Country: ${c}`;
+        })}
+      </div>
+    );
+  } catch (e) {
+    exceptionThrown = true;
+    expect(e).toBe('The modifier function for a dynamic value cannot modify states. ' +
+                   'It should be a pure function that returns a value to be interpolated.');
+    expect(address.value.zip).toBe(65432);
+    expect(address.value.country).toBe(undefined);
+  }
+
+  expect(exceptionThrown).toBe(true);
 });

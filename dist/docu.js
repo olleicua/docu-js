@@ -3515,6 +3515,13 @@ var docu = (function (exports) {
     }
   }
 
+  const defaultGlobalLockMessage = 'States connot be modified while State.globalLock is set to true.';
+  function enforceGlobalLock() {
+    if (State.globalLock) {
+      throw State.globalLockMessage || defaultGlobalLockMessage;
+    }
+  }
+
   /* class State
    *
    * A State object is simply a value (which can be any JavaScript value) and Listener.
@@ -3536,6 +3543,8 @@ var docu = (function (exports) {
      * Returns the new value.
      */
     set(value) {
+      enforceGlobalLock();
+
       this.value = value;
       this.listener.send(value);
       return value;
@@ -3549,6 +3558,8 @@ var docu = (function (exports) {
      * Returns the array.
      */
     push(value) {
+      enforceGlobalLock();
+
       if (!isArray(this.value)) {
         throw '`push` can only be called on a State object whose value is an array';
       }
@@ -3566,6 +3577,8 @@ var docu = (function (exports) {
      * Returns the removed value.
      */
     pop(value) {
+      enforceGlobalLock();
+
       if (!isArray(this.value)) {
         throw '`pop` can only be called on a State object whose value is an array';
       }
@@ -3591,6 +3604,8 @@ var docu = (function (exports) {
      * Returns the updated value.
      */
     update(properties) {
+      enforceGlobalLock();
+
       if (isPlainObject(this.value) || this.value instanceof Node) {
         assignProperties(this.value, properties);
         this.listener.send(this.value);
@@ -3636,7 +3651,7 @@ var docu = (function (exports) {
    * ```
    * the above example will change the margin of the paragraph from 10px to 20px.
    *
-   * it is also possible to make DynamicValue from multiple states by passing an object with
+   * it is also possible to make a DynamicValue from multiple states by passing an object with
    * states as values for the first argument. in this case the function is required.
    * for example:
    * ```
@@ -3661,12 +3676,12 @@ var docu = (function (exports) {
         this.state = state;
       } else {
         if (!validMultistateObject(state)) {
-  	throw 'the first argument to dynamicValue must be either a State object ' +
-  	  'or an object whose values are all State objects'
+          throw 'the first argument to dynamicValue must be either a State object ' +
+            'or an object whose values are all State objects'
         }
 
         if (!modifierFn) {
-  	throw 'multistate dynamic value requires a function';
+          throw 'multistate dynamic value requires a function';
         }
 
         this.mode = 'multiState';
@@ -3690,12 +3705,24 @@ var docu = (function (exports) {
 
     // internal
     currentValue() {
+      let _value;
+      State.globalLock = true;
+      State.globalLockMessage =
+        'The modifier function for a dynamic value cannot modify states. ' +
+        'It should be a pure function that returns a value to be interpolated.';
+
       switch (this.mode) {
       case 'singleState':
-        return this.modifierFn(this.state.value);
+        _value = this.modifierFn(this.state.value);
+        break;
       case 'multiState':
-        return this.modifierFn(mapValues(this.states, 'value'));
+        _value = this.modifierFn(mapValues(this.states, 'value'));
+        break;
       }
+
+      State.globalLock = false;
+      State.globalLockMessage = null;
+      return _value;
     }
 
     // internal
@@ -3788,9 +3815,9 @@ var docu = (function (exports) {
         const currentNodeArray = flatDOMNodeArray([this.node]);
 
         this.fragmentParent.children.splice(
-  	this.fragmentParent.children.indexOf(currentNodeArray[0]),
-  	currentNodeArray.length,
-  	...newNodes
+          this.fragmentParent.children.indexOf(currentNodeArray[0]),
+          currentNodeArray.length,
+          ...newNodes
         );
       }
 
@@ -3973,7 +4000,7 @@ var docu = (function (exports) {
     }
 
     throw ('object in a child element context must be a docu Fragment, ' +
-  	 'a string, a DOM Node, or an Array of such objects');
+           'a string, a DOM Node, or an Array of such objects');
   }
 
   function ensureSingleNode(object) {

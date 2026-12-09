@@ -37,7 +37,7 @@ function validMultistateObject(object) {
  * ```
  * the above example will change the margin of the paragraph from 10px to 20px.
  *
- * it is also possible to make DynamicValue from multiple states by passing an object with
+ * it is also possible to make a DynamicValue from multiple states by passing an object with
  * states as values for the first argument. in this case the function is required.
  * for example:
  * ```
@@ -91,12 +91,24 @@ class DynamicValue {
 
   // internal
   currentValue() {
+    let _value;
+    State.globalLock = true;
+    State.globalLockMessage =
+      'The modifier function for a dynamic value cannot modify states. ' +
+      'It should be a pure function that returns a value to be interpolated.';
+
     switch (this.mode) {
     case 'singleState':
-      return this.modifierFn(this.state.value);
+      _value = this.modifierFn(this.state.value);
+      break;
     case 'multiState':
-      return this.modifierFn(mapValues(this.states, 'value'));
+      _value = this.modifierFn(mapValues(this.states, 'value'));
+      break;
     }
+
+    State.globalLock = false;
+    State.globalLockMessage = null;
+    return _value;
   }
 
   // internal

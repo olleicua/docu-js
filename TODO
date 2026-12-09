@@ -25,16 +25,15 @@
   - [x] i specifically think i've spotted a bug in the case of it being the first child
   - [x] consider testing when multiple dynamic nodes nested in fragments nested in dynamic nodes
 - [x] automatically convert numbers to strings
+- [x] prevent set from being called on any State object inside of a modifier function
 
 == Do these next ==
 
 - [ ] if a dv modifier function returns null or undefined then the error message should say so (or maybe the generic one should say something about the type)
 
-- [ ] prevent set from being called on any State object inside of a modifier function
-
 - [ ] export a destroyNode function that takes a node and looks for dynamicValues associated with it (we need to actually associate both attribute dvs and dynamic node dvs with the nodes themselves so they can later be found.. basically this needs to remove listener functions from the state's listener
 
-- [ ] allow batch updates by making a function that turns delays all states from calling their callbacks until the batch finishes
+- [ ] allow batch updates by making a function that delays all states from calling their callbacks until the batch finishes
 
 - [ ] Array States could have a map method that enables changes to just one item at a time so we dont need to redraw the whole list.. also maybe ArrayState and ObjectState could be subclasses.. idk..
 

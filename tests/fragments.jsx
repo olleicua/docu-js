@@ -95,3 +95,17 @@ test('fragments, entities, and strings can be appended to a fragment', () => {
       '<p>ghi</p>'
   );
 });
+
+test('passing a fragment to Node#append shows a useful error message', () => {
+  document.body.append(
+    <>
+      <span>foo</span>
+      <span>bar</span>
+    </>
+  );
+
+  expect(document.body.childElementCount).toBe(0);
+  expect(document.body.textContent).toBe(
+    '[[FRAGMENT (use docu.append to add this object to the DOM)]]'
+  );
+});

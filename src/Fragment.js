@@ -20,6 +20,11 @@ class Fragment {
     children.forEach(child => this.appendChild(child));
   }
 
+  /* TODO: document this */
+  toString() {
+    return '[[FRAGMENT (use docu.append to add this object to the DOM)]]';
+  }
+
   /* Fragment#prepareNode(object)
    *
    * if the object is a State or DynamicValue then create a DynamicNode tied to this fragment

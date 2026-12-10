@@ -4062,7 +4062,17 @@ var docu = (function (exports) {
     // TODO: list all the things
   ];
 
+  const attributeAliases = {
+    'class': 'className'
+  };
+
   function normalizePropertyName(key) {
+    const alias = attributeAliases[key];
+
+    if (!!alias) {
+      return alias;
+    }
+
     if (includes(alwaysLowerCasePropertyNames, key.toLowerCase())) {
       return key.toLowerCase();
     }

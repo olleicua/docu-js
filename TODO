@@ -47,6 +47,8 @@
 
 - [ ] build a sandbox so that users can try it out in documentation website
 
+- [ ] organize tests better
+
 - [ ] make sure npx docu can compile files with spaces in their names
 execFileSync(
   'npx',

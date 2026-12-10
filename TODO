@@ -45,6 +45,22 @@
 
 == Do these next ==
 
+- [ ] build a sandbox so that users can try it out in documentation website
+
+- [ ] make sure npx docu can compile files with spaces in their names
+execFileSync(
+  'npx',
+  ['babel', inPath, '--out-dir', outPath, '--config-file', babelConfigPath],
+  { stdio: 'inherit' }
+);
+
+- [ ] publish the package to npm
+  - [ ] make decisions about naming (docu and docu-js are taken in npm but we could namespace it as @olleicua/docu or give it a new name or try to get the owner of docu-js to release it since they don't seem to have anything there..
+    contact info:
+      - https://github.com/ctxhou?tab=repositories&q=&type=&language=&sort=
+      - https://www.npmjs.com/package/docu?activeTab=code
+  - [ ] also it might be better not to use npx but idk..
+
 - [ ] if a dv modifier function returns null or undefined then the error message should say so (or maybe the generic one should say something about the type)
 
 - [ ] export a destroyNode function that takes a node and looks for dynamicValues associated with it (we need to actually associate both attribute dvs and dynamic node dvs with the nodes themselves so they can later be found.. basically this needs to remove listener functions from the state's listener
@@ -63,7 +79,8 @@
     <Input type="text" state={value} />
   );
   ```
-- [ ] consider aliasing class to className so that people can intuitively say <span class="foo"> giving a competitive advantage over React..
+- [x] consider aliasing class to className so that people can intuitively say <span class="foo"> giving a competitive advantage over React..
+  - [ ] add more aliases
 - [ ] improve examples
   - [ ] move most of the examples to JSX
   - [ ] restyle the demo (maybe rename it to be the documentation)

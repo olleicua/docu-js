@@ -90,3 +90,36 @@ test('content swap', () => {
   expect(content.textContent).toMatch(/the cat is adorable/);
   expect(content.querySelector('img')).toBe(null);
 });
+
+test('style can be updated with a dv that returns a plain object', () => {
+  const theme = new docu.State('light');
+  const paragraph = (
+    <p
+      style={
+        dv(theme, (t) => {
+          if (t === 'light') {
+            return { backgroundColor: '#fff', color: '#333' };
+          }
+          return { backgroundColor: '#222', color: '#fff' };
+        })
+      }
+    >
+      meow
+    </p>
+  );
+
+  expect(paragraph.style.backgroundColor).toMatchColor('#fff');
+  expect(paragraph.style.color).toMatchColor('#333');
+
+  paragraph.style.fontStyle = 'italic';
+
+  expect(paragraph.style.backgroundColor).toMatchColor('#fff');
+  expect(paragraph.style.color).toMatchColor('#333');
+  expect(paragraph.style.fontStyle).toBe('italic');
+
+  theme.set('dark');
+
+  expect(paragraph.style.backgroundColor).toMatchColor('#222');
+  expect(paragraph.style.color).toMatchColor('#fff');
+  expect(paragraph.style.fontStyle).toBe('italic');
+});

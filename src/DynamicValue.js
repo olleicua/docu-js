@@ -1,7 +1,7 @@
-import { keys, values, mapValues, every } from 'lodash-es';
+import { keys, values, mapValues, every, isPlainObject } from 'lodash-es';
 
 import State from './State'
-import { normalizePropertyName } from './utils'
+import { normalizePropertyName, assignProperties } from './utils'
 
 function validMultistateObject(object) {
   return every(
@@ -83,9 +83,21 @@ class DynamicValue {
    * the state objects changes object[key] will be set to the new value.
    */
   bindProperty(object, key) {
-    object[normalizePropertyName(key)] = this.currentValue();
+    const _key = normalizePropertyName(key)
+    const _value = this.currentValue();
+
+    if (isPlainObject(_value)) {
+      assignProperties(object[_key], _value);
+    } else {
+      object[_key] = _value;
+    }
+
     this.onChange((newValue) => {
-      object[normalizePropertyName(key)] = newValue;
+      if (isPlainObject(newValue)) {
+        assignProperties(object[_key], newValue)
+      } else {
+        object[_key] = newValue;
+      }
     });
   }
 

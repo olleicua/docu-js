@@ -26,6 +26,22 @@
   - [x] consider testing when multiple dynamic nodes nested in fragments nested in dynamic nodes
 - [x] automatically convert numbers to strings
 - [x] prevent set from being called on any State object inside of a modifier function
+- [x] add support for DVs that return plain objects (Use TDD for this)
+  - e.g.:
+    ```
+    <p style={
+      dv(theme, (t) => {
+        if (t === 'light') {
+          return { backgroundColor: '#222', color: '#fff' };
+        }
+        return { backgroundColor: '#fff', color: '#333' };
+      })
+    }>lorem ipsum</p>
+    ```
+  - [x] move `assign` out of Entity.js and into utils.js (this will mess up the dependencies so we will need to add an `isDocuDynamicValue` property to all DynamicValue objects like we did with isDocuEntity)
+  - [x] rename it to `assignProperties`
+  - [x] in DynamicValue.js in both the `bindProperty` and `onChange` methods check whether the value isPlainObject and call assignProperties if it is.
+- [x] integrate jsx
 
 == Do these next ==
 
@@ -70,23 +86,7 @@
   - [ ] consider browser testing
 - [ ] listener management add/remove (consider garbage collection some day)
 - [ ] resolve `TODO`s and `Question`s in code
-- [ ] add support for DVs that return plain objects (Use TDD for this)
-  - e.g.:
-    ```
-    <p style={
-      dv(theme, (t) => {
-        if (t === 'light') {
-          return { backgroundColor: '#222', color: '#fff' };
-        }
-        return { backgroundColor: '#fff', color: '#333' };
-      })
-    }>lorem ipsum</p>
-    ```
-  - [x] move `assign` out of Entity.js and into utils.js (this will mess up the dependencies so we will need to add an `isDocuDynamicValue` property to all DynamicValue objects like we did with isDocuEntity)
-  - [x] rename it to `assignProperties`
-  - [ ] in DynamicValue.js in both the `bindProperty` and `onChange` methods check whether the value isPlainObject and call assignProperties if it is.
-- [x] integrate jsx
-- [x] create a framework for custom entities (like components but less prescriptive)
+- [ ] create a framework for custom entities (like components but less prescriptive)
   - a component is a function that returns an entity
 - [ ] Question: what would happen if a dv was stored in a variable which was then interpolated into the JSX in multiple places.. I think it would work fine with #bindProperty being called twice and thus calling listen multiple times.. I feel like it might also work ok with DynamicEntity simply making separate DynamicEntities to track separate elements.. it might just be fine.. I should test it tho.. i think this would work if the dynamic entity was the result of a dynamic value function returning an entity but if the state is an entity I think we run into trouble.. we should certainly test all cases and maybe we want to log a warning if the user tries to put a single entity in multiple places.. like "Warning: interpolating an entity directly into multiple places will result in it only appearing in the most recent one. If you want multiple copies consider wrapping the interpolation in a dynamic value call: `<div>{dynamicValue({}, () => entity)}</div>`.
 

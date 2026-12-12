@@ -71,6 +71,8 @@ execFileSync(
 
 - [ ] Array States could have a map method that enables changes to just one item at a time so we dont need to redraw the whole list.. also maybe ArrayState and ObjectState could be subclasses.. idk..
 
+- [ ] at some point we will probably want our exposeGlobals babel plugin to be something that can be turned off with a CLI argument, its likely that people will want it to default to being off.. I'll make a point of documenting it.
+
 - [ ] look for ways to simplify / deduplicate logic around tracking nextSibling, previousSibling, and parentNode for fragments
 - [ ] prepend before and after should be util methods in addition to append (and relatedly we may want methods like this for fragments..)
 - [ ] add built in cutom entities to handle standard inputs so that users dont have to type `onChange={(e) => state.set(e.target.value)}` every time':

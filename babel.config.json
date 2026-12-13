@@ -2,6 +2,7 @@
   "plugins": [
     [
       "@babel/plugin-transform-react-jsx", {
+        "runtime": "classic",
         "pragma": "docu.jsxEntity",
         "pragmaFrag": "docu.DocuFragment"
       }

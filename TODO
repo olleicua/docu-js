@@ -46,8 +46,15 @@
 == Do these next ==
 
 - [ ] build a sandbox so that users can try it out in documentation website
+  - [x] make docu-js-website
+  - [ ] make it look nice
+  - [ ] put all the cat demos and other demos from this repo in it
+- [ ] clean up build process including removing unneccessary demos
+- [ ] clean up readme
 
 - [ ] refactor build script into multiple files and check for unneccessary dependencies
+
+- [ ] consider using DocumentFragment instead of Fragment (if there is no reason not to then we should for simplicity)
 
 - [ ] organize tests better
 
